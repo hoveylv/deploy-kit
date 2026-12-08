@@ -214,8 +214,9 @@ bash /home/<user>/rollback/myapp-rollback.sh --no-start
 健康检查：启动后 60 秒内探测端口，探测不到就**自动回滚**到本次备份，
 再检查一次；仍然失败则报错并打印 `nohup.out` 末尾，退出码非 0。
 
-运行用户：默认取服务目录属主；属主是 root 时取 `sudo` 调用者。
-拒绝以 root 运行 Java，除非 `ALLOW_ROOT=1`。
+运行用户：`RUN_USER` > 服务目录属主。属主是 root 就以 root 运行
+（测试机常是 root 直接登录，正式机也可能 `su -` 到 root），**只提示不拦**——
+拦下来会变成「服务已停、jar 已换、Java 没起来」。
 
 ---
 

@@ -225,18 +225,13 @@ dir_owner() {
   fi
 }
 
-OWNER="$(dir_owner "$SVC_DIR")"
-if [ "$OWNER" = "root" ] && [ "${ALLOW_ROOT:-0}" != "1" ]; then
-  if [ -n "${SUDO_USER:-}" ] && [ "${SUDO_USER}" != "root" ]; then
-    OWNER="$SUDO_USER"
-    echo "服务目录属主是 root，改用 sudo 调用者 $OWNER 运行 Java（可用 RUN_USER 指定）"
-  else
-    die "服务目录 $SVC_DIR 属主是 root。为避免以 root 运行 Java（此时服务未动，仍按原状运行）：
-  指定 RUN_USER=<运行用户>，或先 chown -R <运行用户> $SVC_DIR
-  确实要用 root 跑，设 ALLOW_ROOT=1"
-  fi
+# 运行用户：RUN_USER > 服务目录属主。属主是 root 就以 root 跑，只提示不拦
+# （测试机常是 root 直接登录，正式机也可能 su - 到 root；拦下来会变成服务停了没起来）
+OWNER="${RUN_USER:-$(dir_owner "$SVC_DIR")}"
+if [ "$OWNER" = "root" ]; then
+  echo "⚠️  Java 将以 root 运行（服务目录属主是 root）"
+  echo "    想换用户：RUN_USER=<用户>，或先 chown -R <用户> $SVC_DIR"
 fi
-[ -n "${RUN_USER:-}" ] && OWNER="$RUN_USER"
 id "$OWNER" >/dev/null 2>&1 || die "运行用户不存在: ${OWNER}"
 if [ "$IS_ROOT" -eq 1 ] && [ "$OWNER" != "root" ] && ! command -v su >/dev/null 2>&1; then
   die "找不到 su，无法以 $OWNER 身份启动 Java"
