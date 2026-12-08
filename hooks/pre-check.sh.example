@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# deploy-kit v1.0.0 —— 钩子示例：部署前预检
+#
+# 由 deploy.sh 在「停服务之前」调用。非 0 退出 = 部署终止，服务保持原状。
+# 可用变量：DEPLOY_ROOT / DEPLOY_ENV / PROFILE / PKG / TS / BACKUP_DIR / OWNER
+#
+# 去掉文件名里的 .example 才会生效。
+set -euo pipefail
+
+# 例：确认磁盘剩余空间够（KB）
+# avail="$(df -Pk "$DEPLOY_ROOT" | awk 'NR==2 {print $4}')"
+# if [ "$avail" -lt 1048576 ]; then
+#   echo "❌ $DEPLOY_ROOT 剩余空间不足 1GB（当前 ${avail}KB）" >&2
+#   exit 1
+# fi
+
+# 例：确认数据库端口通
+# (exec 3<>"/dev/tcp/<db-host>/5236") 2>/dev/null || { echo "❌ 数据库不可达" >&2; exit 1; }
+
+echo "pre-check: 无额外检查（示例钩子）"
+exit 0

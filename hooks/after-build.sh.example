@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# deploy-kit v1.0.0 —— 钩子示例：构建后、打包前
+#
+# 由 release.sh 在「前端/文档/后端都构建完、还没打 tar」时调用。
+# 非 0 退出 = 打包终止。
+# 可用变量：ROOT / STAGE / DEPLOY_ENV / PROFILE / CONSUL_IP / CONSUL_PORT / APP_PORT
+#
+# 去掉文件名里的 .example 才会生效。
+set -euo pipefail
+
+# 例：把构建时才知道的地址写进前端运行时配置
+# sed -i "s|API_BASE: '[^']*'|API_BASE: '${CONSUL_IP}'|" "$STAGE/web/config.js"
+
+# 例：把数据库脚本塞进后端目录，部署时一起带过去
+# mkdir -p "$STAGE/service/db"
+# cp "$ROOT/service/src/main/resources/db/"*.sql "$STAGE/service/db/"
+
+echo "after-build: 无额外处理（示例钩子）"
+exit 0

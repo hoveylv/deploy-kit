@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# deploy-kit v1.0.0 —— 钩子示例：启动并健康检查通过之后
+#
+# 由 deploy.sh 在「服务已经起来、端口已监听」之后调用。
+# 非 0 退出 = 部署报错退出（不回滚后端，因为服务本身是好的）。
+# 可用变量：DEPLOY_ROOT / DEPLOY_ENV / PROFILE / TS / BACKUP_DIR / OWNER / PKG
+#
+# 注意：nginx 片段不用写在这里，HAS_NGINX=1 时 deploy.sh 已内置处理。
+#
+# 去掉文件名里的 .example 才会生效。
+set -euo pipefail
+
+# 例：清缓存 / 预热接口
+# curl -fsS "http://127.0.0.1:${APP_PORT}/actuator/health" >/dev/null
+
+# 例：给上传目录补权限（upload/ 不参与备份和回滚，只在这里维护）
+# [ -d "$DEPLOY_ROOT/upload" ] && chown -R "$OWNER:" "$DEPLOY_ROOT/upload" || true
+
+echo "after-start: 无额外处理（示例钩子）"
+exit 0
